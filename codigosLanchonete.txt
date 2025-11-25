@@ -1,0 +1,167 @@
+===== Gradle =====
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.estacio.saborcarioca'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.estacio.saborcarioca"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core-ktx:1.12.0"
+    implementation "androidx.appcompat:appcompat:1.6.1"
+    implementation "com.google.android.material:material:1.9.0"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2"
+    implementation "androidx.room:room-runtime:2.6.1"
+    kapt "androidx.room:room-compiler:2.6.1"
+}
+
+
+===== Manifest =====
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.estacio.saborcarioca">
+
+    <application
+        android:allowBackup="true"
+        android:label="Sabor Carioca"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+        <activity android:name=".ui.login.LoginActivity" />
+        <activity android:name=".ui.products.ProductListActivity" />
+        <activity android:name=".ui.sales.SaleListActivity" />
+        <activity android:name=".ui.reports.ReportActivity" />
+
+    </application>
+</manifest>
+
+
+===== Kotlin =====
+package com.estacio.saborcarioca.data.local.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "products")
+data class Product(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val price: Double,
+    val stock: Int
+)
+package com.estacio.saborcarioca.data.local.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "sales")
+data class Sale(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val productId: Int,
+    val quantity: Int,
+    val total: Double,
+    val date: String
+)
+package com.estacio.saborcarioca.data.local.dao
+
+import androidx.room.*
+import com.estacio.saborcarioca.data.local.entities.Product
+
+@Dao
+interface ProductDao {
+    @Query("SELECT * FROM products")
+    fun getAll(): List<Product>
+
+    @Insert
+    fun insert(product: Product)
+
+    @Update
+    fun update(product: Product)
+
+    @Delete
+    fun delete(product: Product)
+}
+package com.estacio.saborcarioca.data.local.dao
+
+import androidx.room.*
+import com.estacio.saborcarioca.data.local.entities.Sale
+
+@Dao
+interface SaleDao {
+    @Query("SELECT * FROM sales")
+    fun getAll(): List<Sale>
+
+    @Insert
+    fun insert(sale: Sale)
+
+    @Update
+    fun update(sale: Sale)
+
+    @Delete
+    fun delete(sale: Sale)
+}
+
+package com.estacio.saborcarioca.data.local
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.estacio.saborcarioca.data.local.dao.ProductDao
+import com.estacio.saborcarioca.data.local.dao.SaleDao
+import com.estacio.saborcarioca.data.local.entities.Product
+import com.estacio.saborcarioca.data.local.entities.Sale
+
+@Database(entities = [Product::class, Sale::class], version = 1)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun productDao(): ProductDao
+    abstract fun saleDao(): SaleDao
+}
+
+
+===== XML Layouts =====
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/username"
+        android:hint="Usuário"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/password"
+        android:hint="Senha"
+        android:inputType="textPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/loginButton"
+        android:text="Entrar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+
+===== README =====
+(código aqui)
+
+===== .gitignore =====
+(código aqui)
